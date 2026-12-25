@@ -8,14 +8,14 @@
 <style>
 :root{--ink:#f6efe2;--gold:#e9c46a;--night:#0b0e1f}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--night);color:var(--ink);font-family:Georgia,"Palatino Linotype",serif}
+html,body{height:100dvh;overflow:hidden;background:var(--night);color:var(--ink);font-family:Georgia,"Palatino Linotype",serif}
 button{font:inherit;cursor:pointer;border:1px solid var(--gold);background:#1b2040e6;color:var(--ink);border-radius:999px;padding:10px 20px}
 button:hover{background:#2c3466}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .hide{display:none!important}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #mute{position:fixed;top:12px;right:12px;z-index:9;padding:7px 14px;font-size:14px}
-#box{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));background:#0e1230ee;border:1px solid var(--gold);border-radius:16px;padding:14px 18px;z-index:5;box-shadow:0 8px 30px #0008;display:flex;align-items:center;gap:14px}
+#box{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,calc(100% - 24px));background:#0e1230ee;border:1px solid var(--gold);border-radius:16px;padding:12px 14px;z-index:5;box-shadow:0 8px 30px #0008;display:flex;align-items:center;gap:10px}
 #portraitWrap{flex:0 0 74px;width:74px;height:74px;border-radius:14px;border:1px solid var(--gold);background:#171d42;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 18px #0008}
 #portrait{width:74px;height:74px;display:block}
 #dialogueBody{flex:1;min-width:0}
@@ -45,6 +45,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #finale .btns{position:fixed;bottom:16px;display:flex;gap:10px;pointer-events:auto;font-size:13px}
 #finale .btns button{padding:7px 14px;opacity:.85}
 #note{margin-top:20px;font-size:17px;background:#0e1230dd;border-radius:12px;padding:12px 18px;max-width:420px}
+@media (max-width:600px){
+  #box{flex-wrap:wrap;width:calc(100% - 16px);border-radius:14px}
+  #portraitWrap,#portrait{width:56px;height:56px;flex:0 0 56px}
+  #dialogueBody{flex:1 1 calc(100% - 70px)}
+  #line{font-size:15.5px;min-height:44px}
+  #line.shout{font-size:22px}
+  #next{float:none;width:100%;margin-top:4px;padding:8px 14px}
+  .paper{padding:20px 18px}
+  .paper h1{font-size:19px}
+  #finale h1{font-size:clamp(28px,10vw,56px)}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -109,7 +120,15 @@ const $=id=>document.getElementById(id);
 const cv=$('c'),g=cv.getContext('2d');
 const pcv=$('portrait'),pg=pcv.getContext('2d');
 let VW,VH,S,W,H,dpr;
-function resize(){dpr=Math.min(devicePixelRatio||1,2);VW=innerWidth;VH=innerHeight;cv.width=VW*dpr;cv.height=VH*dpr;S=Math.min(VH/900,VW/720);W=VW/S;H=VH/S;placeHots()}
+function resize(){
+  dpr=Math.min(devicePixelRatio||1,2);
+  VW=innerWidth;VH=innerHeight;
+  cv.width=VW*dpr;cv.height=VH*dpr;
+  const mobile=VW<600;
+  S=mobile?Math.min(VH/920,VW/540):Math.min(VH/900,VW/720);
+  W=VW/S;H=VH/S;
+  placeHots();
+}
 
 /* ---------- audio ---------- */
 let AC,master,muted=false,trainTimer=null,noiseBuf;
